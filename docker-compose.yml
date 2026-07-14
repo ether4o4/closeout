@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-closeout}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-closeout}
+      POSTGRES_DB: ${POSTGRES_DB:-closeout}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-closeout}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    build:
+      context: ./services/worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      CLOSEOUT_ENVIRONMENT: production
+      CLOSEOUT_DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-closeout}:${POSTGRES_PASSWORD:-closeout}@db:5432/${POSTGRES_DB:-closeout}
+      CLOSEOUT_SECRET_KEY: ${CLOSEOUT_SECRET_KEY:?set a strong CLOSEOUT_SECRET_KEY in .env}
+      CLOSEOUT_DATA_DIR: /data
+      CLOSEOUT_COOKIE_SECURE: ${CLOSEOUT_COOKIE_SECURE:-false}
+      CLOSEOUT_ALLOWED_ORIGINS: ${CLOSEOUT_ALLOWED_ORIGINS:-http://localhost:3000}
+      CLOSEOUT_GITHUB_APP_ID: ${CLOSEOUT_GITHUB_APP_ID:-}
+      CLOSEOUT_GITHUB_APP_PRIVATE_KEY: ${CLOSEOUT_GITHUB_APP_PRIVATE_KEY:-}
+    volumes:
+      - worker-data:/data
+      # Sandboxed job execution needs the Docker socket. This grants the worker
+      # control of the host Docker daemon — omit it if you do not use the sandbox.
+      - /var/run/docker.sock:/var/run/docker.sock
+    expose:
+      - "8000"
+
+  web:
+    build:
+      context: ./apps/web
+    restart: unless-stopped
+    depends_on:
+      - worker
+    environment:
+      BACKEND_URL: http://worker:8000
+      NODE_ENV: production
+    ports:
+      - "${CLOSEOUT_WEB_PORT:-3000}:3000"
+
+volumes:
+  db-data:
+  worker-data:

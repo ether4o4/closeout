@@ -1,0 +1,14 @@
+[project]
+name = "closeout-worker"
+version = "0.1.0"
+description = "CLOSEOUT — The Project Completion Engine (analysis worker & API)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["app*"]

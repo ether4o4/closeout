@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+services/worker/.venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / Next
+node_modules/
+.next/
+apps/web/.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Data / runtime
+.closeout-data/
+*.db
+*.db-wal
+*.db-shm
+
+# Env
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# Test / build artifacts
+playwright-report/
+test-results/
+screenshots/*.tmp.png
