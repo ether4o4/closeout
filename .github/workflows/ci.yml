@@ -22,7 +22,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Migration up/down test
         env:
-          CLOSEOUT_DATABASE_URL: sqlite:////tmp/ci.db
+          CLOSEOUT_DATABASE_URL: "sqlite:////tmp/ci.db"
           CLOSEOUT_SECRET_KEY: ci-secret-key-for-tests
         run: |
           alembic upgrade head
@@ -30,7 +30,7 @@ jobs:
           alembic upgrade head
       - name: Run unit + integration tests
         env:
-          CLOSEOUT_DATABASE_URL: sqlite:///:memory:
+          CLOSEOUT_DATABASE_URL: "sqlite:///:memory:"
           CLOSEOUT_SECRET_KEY: ci-secret-key-for-tests
           CLOSEOUT_SANDBOX_ENABLED: "false"
         run: pytest -q
@@ -76,9 +76,11 @@ jobs:
       - name: Start worker (SQLite)
         working-directory: services/worker
         env:
-          CLOSEOUT_DATABASE_URL: sqlite:////tmp/e2e.db
+          CLOSEOUT_DATABASE_URL: "sqlite:////tmp/e2e.db"
           CLOSEOUT_SECRET_KEY: ci-secret-key-for-tests
           CLOSEOUT_SANDBOX_ENABLED: "false"
+          CLOSEOUT_AUTH_RATE_LIMIT_MAX_REQUESTS: "2000"
+          CLOSEOUT_RATE_LIMIT_MAX_REQUESTS: "20000"
         run: |
           alembic upgrade head
           nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 &
